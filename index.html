@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dilruba'ya yılbaşı mektubu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* VOICE: tender, warm, a little magical
+   IDEA: a sealed love letter opened on New Year's night
+   PICTURE: full-screen night sky with fireworks, heart bursts, snow
+   COLOUR and TYPE: plum night, champagne gold, rose; Great Vibes + Nunito
+   LAYOUT: one centred object per screen: envelope, then letter */
+:root{color-scheme:dark;--bg:#170a22;--bg2:#2b0f3a;--gold:#f3d38a;--rose:#ff5c8a;--ink:#fff4ea;--paper:#fffaf3;--paperInk:#3a1630}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 100%,var(--bg2),var(--bg) 60%);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#sky,#piles{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:5;pointer-events:none}#piles{z-index:6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="piles" aria-hidden="true"></canvas>
+
+<style>
+.stage{position:fixed;inset:0;display:grid;place-items:center;padding:20px;pointer-events:none}
+.stage>*{pointer-events:auto}
+.intro{text-align:center;transition:opacity .8s,transform .8s}
+.intro.gone{opacity:0;transform:scale(.85) translateY(30px);pointer-events:none}
+.to{font-family:"Great Vibes",cursive;font-size:clamp(44px,11vw,72px);line-height:1.05;color:var(--gold);margin:0 0 18px;text-shadow:0 0 24px rgba(243,211,138,.35)}
+.env{position:relative;width:min(300px,78vw);aspect-ratio:3/2;margin:0 auto;cursor:pointer;border:0;padding:0;background:none;animation:bob 3s ease-in-out infinite}
+.env svg{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.env:focus-visible{outline:3px solid var(--gold);outline-offset:8px;border-radius:12px}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1deg)}}
+.hint{margin:22px 0 0;font-weight:600;color:#f6d9e6;opacity:.9;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+</style>
+<div class="stage">
+  <div class="intro" id="intro">
+    <p class="to">Dilruba'm</p>
+    <button class="env" id="open" aria-label="Zarfı aç">
+      <svg viewBox="0 0 300 200">
+        <defs>
+          <linearGradient id="eb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6ea"/><stop offset="1" stop-color="#f2dcc8"/></linearGradient>
+          <radialGradient id="seal" cx=".4" cy=".35"><stop offset="0" stop-color="#ff86a6"/><stop offset="1" stop-color="#c41e4f"/></radialGradient>
+        </defs>
+        <rect x="4" y="4" width="292" height="192" rx="14" fill="url(#eb)"/>
+        <path d="M4 190 L150 98 L296 190" fill="none" stroke="#e3c6ad" stroke-width="3"/>
+        <path d="M4 14 Q4 4 14 4 H286 Q296 4 296 14 L150 120 Z" fill="#f7e6d4" stroke="#e3c6ad" stroke-width="2"/>
+        <path d="M18 18 H282" stroke="#f3d38a" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>
+        <g transform="translate(150 118)">
+          <circle r="30" fill="url(#seal)"/>
+          <circle r="30" fill="none" stroke="#9c1240" stroke-width="2" opacity=".6"/>
+          <path d="M0 12 C-22 -2 -14 -20 0 -9 C14 -20 22 -2 0 12Z" fill="#ffe3ec"/>
+        </g>
+      </svg>
+    </button>
+    <p class="hint">Zarfa dokun</p>
+  </div>
+</div>
+
+<style>
+.letter{position:fixed;left:50%;top:50%;width:min(520px,92vw);transform:translate(-50%,-40%) scale(.9);opacity:0;pointer-events:none;transition:opacity 1s .3s,transform 1s .3s;background:linear-gradient(var(--paper),#fbeee2);color:var(--paperInk);border-radius:18px;padding:clamp(22px,5vw,38px);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(243,211,138,.6) inset}
+.letter.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+.letter{padding-top:clamp(34px,6vw,46px)}
+.inner{max-height:calc(86vh - 80px);overflow:auto}
+.year{font-family:"Great Vibes",cursive;font-size:clamp(40px,10vw,58px);line-height:1;text-align:center;margin:0;color:#b8174a}
+.year small{display:block;font-family:Nunito,sans-serif;font-size:13px;letter-spacing:.02em;color:#9a6a52;margin-top:8px;font-weight:700}
+.msg{margin:20px 0 0;white-space:pre-line;min-height:9em}
+.msg .cur{display:inline-block;width:2px;height:1em;background:#b8174a;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sign{font-family:"Great Vibes",cursive;font-size:34px;text-align:right;margin:10px 0 0;color:#b8174a;opacity:0;transition:opacity 1.2s}
+.sign.on{opacity:1}
+.counts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 0;padding:0;list-style:none}
+.counts li{background:#fff;border:1px solid #f1d7c4;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;color:#7a2a48;white-space:nowrap}
+.tap{text-align:center;font-size:13px;color:#9a6a52;margin:14px 0 0}
+</style>
+<article class="letter" id="letter" aria-live="polite">
+  <div class="inner">
+  <p class="year">Mutlu Yıllar</p>
+  <p class="msg" id="msg"></p>
+  <p class="sign" id="sign">Eşin, Onur</p>
+  <ul class="counts" id="counts"></ul>
+  <p class="tap">Gökyüzüne dokun, senin için bir havai fişek daha atayım</p>
+  </div>
+</article>
+
+<style>
+.heart{position:fixed;bottom:-40px;pointer-events:none;color:var(--rose);animation:rise linear forwards;will-change:transform,opacity}
+.heart svg{width:100%;height:100%;display:block}
+@keyframes rise{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.95}100%{transform:translate(var(--dx),-110vh) rotate(var(--r));opacity:0}}
+</style>
+
+<script>
+{
+/* ====== MESAJI BURADAN DEĞİŞTİREBİLİRSİN ====== */
+const MESSAGE = `Güzeller güzeli eşim, her şeyim,
+
+Bu yılbaşı gecesi saat on ikiyi vurduğunda tutacak bir dileğim yok. Çünkü en büyük dileğim bu sene gerçek oldu. Ben seninleyken dünyanın en şanslı insanı olduğumu anladım. Şimdi bu yeni yıla ilk kez eşim olarak giriyoruz ve kalbim sığmıyor içime.
+
+Bu çiçeklerin her yaprağında seni ne kadar sevdiğim saklı. Şu an aynı evde değiliz ama bu ayrılık artık sadece birkaç ay. 20 Haziran'da senin elini tutup herkesin önünde bir kez daha "seninleyim" diyeceğim. Sonra kapıyı birlikte açacağız ve aynı çatı altında, aynı yastıkta, aynı rüyada uyanacağız.
+
+Senin gülüşün benim sabahım, sesin benim evim olacak.
+
+Yeni yıl sana sağlık, huzur ve mutluluk getirsin. Gerisini bana bırak, seni mutlu etmek artık benim işim.
+
+Seni sonsuza dek seviyorum.`;
+const SINCE = 2012;                       // tanıştığınız yıl
+const WEDDING = new Date(2027, 5, 20);    // düğün: 20 Haziran 2027
+/* ============================================== */
+
+const cv = document.getElementById('sky'), ctx = cv.getContext('2d');
+const pc = document.getElementById('piles'), pctx = pc.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0, dpr = 1;
+const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); pc.width = W * dpr; pc.height = H * dpr; pctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+size(); addEventListener('resize', size);
+
+const COLORS = ['#ff5c8a', '#f3d38a', '#ffffff', '#ff8fb1', '#ffd36e', '#c77dff', '#7ee8fa'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rockets = [], sparks = [], snow = [];
+for (let i = 0; i < 90; i++) snow.push({ x: Math.random() * 2000, y: Math.random() * 1200, r: Math.random() * 1.8 + .4, s: Math.random() * .5 + .2, w: Math.random() * 6 });
+
+/* kar birikmesi: düşen taneler zarfın ve mektubun üst kenarında toplanır */
+const BIN = 3;
+let shownAt = 0;
+const surfaces = [
+  { seed: 5, h: [], get: () => {
+    if (opened) return null;
+    const r = document.getElementById('open').getBoundingClientRect();
+    return { top: r.top + r.height * .02 + 1, left: r.left + r.width * .035, right: r.right - r.width * .035 };
+  } },
+  { seed: 3, h: [], get: () => {
+    const el = document.getElementById('letter');
+    if (!el.classList.contains('show') || performance.now() - shownAt < 1400) return null;
+    const r = el.getBoundingClientRect();
+    return { top: r.top, left: r.left + 10, right: r.right - 10 };
+  } }
+];
+const capH = (i, n) => 2 + 14 * Math.sin(Math.PI * (i + .5) / n) ** .4;
+function prep(s, g) {
+  const n = Math.max(2, Math.round((g.right - g.left) / BIN));
+  if (s.h.length !== n) {
+    const old = s.h;
+    s.h = Array.from({ length: n }, (_, i) => old.length ? old[Math.floor(i * old.length / n)] : s.seed * Math.sin(Math.PI * (i + .5) / n) ** .5 * (.7 + .6 * Math.random()));
+  }
+  s.g = g; s.n = n;
+}
+function deposit(s, x, amt) {
+  const c = Math.round((x - s.g.left) / BIN);
+  for (let k = -4; k <= 4; k++) {
+    const i = c + k;
+    if (i >= 0 && i < s.n) s.h[i] = Math.min(capH(i, s.n), s.h[i] + amt * Math.exp(-k * k / 5));
+  }
+}
+function settle(s) {
+  const h = s.h;
+  for (let i = 0; i < s.n - 1; i++) {
+    const d = h[i] - h[i + 1];
+    if (Math.abs(d) > .7) { h[i] -= d * .25; h[i + 1] += d * .25; }
+  }
+  h[0] *= .85; h[s.n - 1] *= .85;
+}
+function drawPile(s) {
+  const { top, left } = s.g, h = s.h, n = s.n;
+  const gr = pctx.createLinearGradient(0, top - 16, 0, top + 2);
+  gr.addColorStop(0, '#ffffff'); gr.addColorStop(.6, '#eef2f8'); gr.addColorStop(1, '#cdd6e6');
+  pctx.beginPath(); pctx.moveTo(left, top + 1.5);
+  for (let i = 0; i < n; i++) {
+    const x = left + (i + .5) * BIN, y = top - h[i];
+    if (i === 0) pctx.lineTo(x, y);
+    else { const px = x - BIN, py = top - h[i - 1]; pctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); }
+  }
+  pctx.lineTo(left + n * BIN, top + 1.5); pctx.closePath();
+  pctx.save();
+  pctx.shadowColor = 'rgba(50,30,80,.35)'; pctx.shadowBlur = 5; pctx.shadowOffsetY = 2;
+  pctx.fillStyle = gr; pctx.fill();
+  pctx.restore();
+}
+
+function launch(tx, ty) {
+  const x = tx ?? W * (.15 + Math.random() * .7);
+  const y = ty ?? H * (.12 + Math.random() * .3);
+  rockets.push({ x, y: H + 10, tx: x, ty: y, vy: -(Math.sqrt(2 * .12 * (H - y)) + .5), c: pick(COLORS), heart: Math.random() < .45 });
+}
+function burst(r) {
+  const n = r.heart ? 70 : 90, scale = (Math.min(W, H) / 900) * (r.heart ? .32 : 1);
+  for (let i = 0; i < n; i++) {
+    const t = (i / n) * Math.PI * 2;
+    let vx, vy;
+    if (r.heart) {
+      vx = 16 * Math.sin(t) ** 3 * scale;
+      vy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * scale;
+    } else {
+      const sp = (Math.random() * 4 + 2) * Math.max(scale, .7);
+      vx = Math.cos(t) * sp; vy = Math.sin(t) * sp;
+    }
+    sparks.push({ x: r.x, y: r.y, vx, vy, life: 1, decay: Math.random() * .012 + .012, c: r.heart ? (Math.random() < .8 ? '#ff5c8a' : '#ffd1df') : (Math.random() < .7 ? r.c : pick(COLORS)) });
+  }
+}
+
+let last = 0;
+function frame(t) {
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over';
+  // kar: düşen taneler ve birikme
+  const act = [];
+  for (const s of surfaces) { const g = s.get(); if (g && g.right - g.left > 20) { prep(s, g); act.push(s); } }
+  ctx.fillStyle = 'rgba(255,255,255,.75)';
+  for (const f of snow) {
+    f.y += f.s; f.w += .01;
+    const x = ((f.x + Math.sin(f.w) * 12) % W + W) % W;
+    let landed = false;
+    for (const s of act) {
+      if (x > s.g.left && x < s.g.left + s.n * BIN) {
+        const surf = s.g.top - s.h[Math.min(s.n - 1, Math.floor((x - s.g.left) / BIN))];
+        if (f.y >= surf && f.y - f.s < surf + 3) { deposit(s, x, f.r); landed = true; break; }
+      }
+    }
+    if (landed || f.y > H) { f.y = -5; f.x = Math.random() * W; continue; }
+    ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 7); ctx.fill();
+  }
+  pctx.clearRect(0, 0, W, H);
+  for (const s of act) {
+    if (Math.random() < .8) deposit(s, s.g.left + Math.random() * s.n * BIN, .5);
+    settle(s); drawPile(s);
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i]; r.y += r.vy; r.vy += .12;
+    ctx.fillStyle = r.c; ctx.beginPath(); ctx.arc(r.x, r.y, 2.2, 0, 7); ctx.fill();
+    if (r.vy >= 0 || r.y <= r.ty) { burst(r); rockets.splice(i, 1); }
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i]; p.x += p.vx; p.y += p.vy; p.vx *= .975; p.vy = p.vy * .975 + .045; p.life -= p.decay;
+    if (p.life <= 0) { sparks.splice(i, 1); continue; }
+    ctx.globalAlpha = p.life; ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2 * p.life + .6, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  if (opened && !reduce && t - last > 900 + Math.random() * 900) { launch(); last = t; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+const HEART = '<svg viewBox="0 0 32 29"><path fill="currentColor" d="M16 28C-8 12 4-6 16 6 28-6 40 12 16 28Z"/></svg>';
+function heart() {
+  const h = document.createElement('div'); h.className = 'heart'; h.innerHTML = HEART;
+  const s = 14 + Math.random() * 26;
+  h.style.cssText = `left:${Math.random() * 100}vw;width:${s}px;height:${s}px;animation-duration:${6 + Math.random() * 5}s;--dx:${(Math.random() - .5) * 160}px;--r:${(Math.random() - .5) * 80}deg;color:${pick(['#ff5c8a', '#ff8fb1', '#f3d38a', '#ffc2d4'])}`;
+  document.body.appendChild(h);
+  h.addEventListener('animationend', () => h.remove());
+}
+
+function counts() {
+  const now = new Date(), day = 864e5;
+  const ny = new Date(now.getFullYear() + (now.getMonth() === 11 || now.getFullYear() < 2027 ? 1 : 0), 0, 1);
+  const items = [];
+  items.push(`${new Date().getFullYear() - SINCE + (now < new Date(2027,0,1) ? 1 : 0)}. yılımız`);
+  const w = Math.ceil((WEDDING - now) / day);
+  if (w > 0) items.push(`Düğünümüze ${w} gün`);
+  else if (w === 0) items.push('Bugün düğünümüz!');
+  document.getElementById('counts').innerHTML = items.map(s => `<li>${s.replace(/[<>&]/g, '')}</li>`).join('');
+}
+
+function type() {
+  const el = document.getElementById('msg'), cur = document.createElement('span'); cur.className = 'cur';
+  const txt = document.createTextNode(''); el.append(txt, cur);
+  if (reduce) { txt.data = MESSAGE; cur.remove(); document.getElementById('sign').classList.add('on'); return; }
+  let i = 0;
+  const step = () => {
+    txt.data = MESSAGE.slice(0, ++i);
+    if (i < MESSAGE.length) setTimeout(step, /[.,:\n]/.test(MESSAGE[i - 1]) ? 220 : 38);
+    else { cur.remove(); document.getElementById('sign').classList.add('on'); }
+  };
+  step();
+}
+
+let opened = false;
+function open() {
+  if (opened) return; opened = true;
+  document.getElementById('intro').classList.add('gone');
+  for (let i = 0; i < (reduce ? 2 : 6); i++) setTimeout(launch, i * 250);
+  setTimeout(() => { document.getElementById('letter').classList.add('show'); shownAt = performance.now(); counts(); type(); }, 900);
+  if (!reduce) { for (let i = 0; i < 18; i++) setTimeout(heart, i * 120); setInterval(heart, 700); }
+  setInterval(counts, 60000);
+}
+document.getElementById('open').addEventListener('click', open);
+document.addEventListener('pointerdown', e => {
+  if (!opened) { if (!e.target.closest('#open')) open(); return; }
+  const onLetter = e.target.closest('#letter');
+  launch(e.clientX, onLetter ? e.clientY : Math.min(e.clientY, H * .7));
+  for (let i = 0; i < 3; i++) setTimeout(heart, i * 100);
+});
+}
+</script>
+</body>
+</html>
