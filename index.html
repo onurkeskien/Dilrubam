@@ -3,15 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dilruba'ya yılbaşı mektubu</title>
+<title>Dilrubama yılbaşı mektubu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Great+Vibes&family=Nunito:wght@400;600;700&display=swap">
 <style>
-/* VOICE: tender, warm, a little magical
-   IDEA: a sealed love letter opened on New Year's night
-   PICTURE: full-screen night sky with fireworks, heart bursts, snow
-   COLOUR and TYPE: plum night, champagne gold, rose; Great Vibes + Nunito
-   LAYOUT: one centred object per screen: envelope, then letter */
+
 :root{color-scheme:dark;--bg:#170a22;--bg2:#2b0f3a;--gold:#f3d38a;--rose:#ff5c8a;--ink:#fff4ea;--paper:#f1e2c0;--paperInk:#3b2414}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -62,7 +58,7 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 100%,var(--bg2),var(--b
         </g>
       </svg>
     </button>
-    <p class="hint">Zarfa dokun</p>
+    <p class="hint">Zarfı açmak için dokun aşkım</p>
   </div>
 </div>
 
@@ -105,20 +101,20 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 100%,var(--bg2),var(--b
 
 <script>
 {
-/* ====== MESAJI BURADAN DEĞİŞTİREBİLİRSİN ====== */
+
 const MESSAGE = `Güzeller güzeli eşim, her şeyim,
 
-Bu yılbaşı gecesi saat on ikiyi vurduğunda tutacak bir dileğim yok. Çünkü en büyük dileğim bu sene gerçek oldu. Ben seninleyken dünyanın en şanslı insanı olduğumu anladım. Şimdi bu yeni yıla eş olarak giriyoruz ve kalbim sığmıyor içime.
+Bu yılbaşı gecesi saat on ikiye geldiğinde tutacak bir dileğim yok. Çünkü en büyük dileğim bu sene gerçek oldu. Seninle geçen her gün, dünyanın en şanslı insanı olduğumu bir kez daha anlıyorum." Şimdi bu yeni yıla eş olarak giriyoruz.
 
-Bu çiçeklerin her yaprağında seni ne kadar sevdiğim saklı. Şu an aynı evde değiliz ama bu ayrılık artık sadece birkaç ay. 20 Haziran'da senin elini tutup herkesin önünde bir kez daha "seninleyim" diyeceğim. Sonra kapıyı birlikte açacağız ve aynı çatı altında, aynı yastıkta, aynı rüyada uyanacağız.
+Bu çiçeklerin her yaprağında seni ne kadar sevdiğim saklı. Şu an aynı evde değiliz ama bu ayrılık artık sadece birkaç ay. 20 Haziran'da senin elini tutup herkesin önünde bir kez daha "EVEET" diyeceğim. Sonra kapıyı birlikte açacağız ve aynı çatı altında, aynı yastıkta uyanacağız.
 
 Senin gülüşün benim sabahım, sesin benim evim olacak.
 
-Yeni yıl bize sağlık, huzur getirsin. Gerisini bana bırak, seni mutlu etmek benim işim.
+Yeni yıl bize sağlık ve huzur getirsin. Gerisini bana bırak, seni mutlu etmek benim işim.
 
 Seni bir ömür boyu aynı heyecanla seveceğim sevgilim.`;
-const SINCE = 2012;                       // tanıştığınız yıl
-const WEDDING = new Date(2027, 5, 20);    // düğün: 20 Haziran 2027
+const SINCE = 2012;
+const WEDDING = new Date(2027, 5, 20);
 /* ============================================== */
 
 const cv = document.getElementById('sky'), ctx = cv.getContext('2d');
@@ -133,7 +129,6 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const rockets = [], sparks = [], snow = [];
 for (let i = 0; i < 200; i++) snow.push({ x: Math.random() * 2000, y: Math.random() * 1200, r: Math.random() * 1.8 + .5, s: Math.random() * .6 + .3, w: Math.random() * 6 });
 
-/* kar birikmesi: düşen taneler zarfın ve mektubun üst kenarında toplanır */
 const BIN = 3;
 let shownAt = 0;
 const surfaces = [
@@ -174,7 +169,6 @@ function settle(s) {
     if (Math.abs(d) > .9) { h[i] -= d * .2; h[i + 1] += d * .2; }
   }
 }
-// tabakayı çiz: sadece kar olan yerlerde, pürüzsüz bir yüzey olarak
 function drawPile(s) {
   const { top, left } = s.g, h = s.h, n = s.n;
   const gr = pctx.createLinearGradient(0, top - 16, 0, top + 1);
@@ -208,7 +202,6 @@ function drawPile(s) {
   pctx.restore();
 }
 
-// parşömen kağıdı: dalgalı, yanık kenarlı, mektubun boyutuna göre çizilir
 const paper = document.getElementById('paper');
 function drawPaper() {
   const el = document.getElementById('letter'), w = el.offsetWidth, h = el.offsetHeight;
