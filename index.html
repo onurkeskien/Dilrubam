@@ -33,7 +33,7 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 100%,var(--bg2),var(--b
 .env{position:relative;width:min(300px,78vw);aspect-ratio:3/2;margin:0 auto;cursor:pointer;border:0;padding:0;background:none;animation:bob 3s ease-in-out infinite}
 .env svg{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
 .env:focus-visible{outline:3px solid var(--gold);outline-offset:8px;border-radius:12px}
-@keyframes bob{50%{transform:translateY(-8px) rotate(-1deg)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
 .hint{margin:22px 0 0;font-weight:600;color:#f6d9e6;opacity:.9;animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 </style>
@@ -66,7 +66,8 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 100%,var(--bg2),var(--b
 .letter.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
 .letter{padding-top:clamp(34px,6vw,46px)}
 .inner{max-height:calc(86vh - 80px);overflow:auto}
-.year{font-family:"Great Vibes",cursive;font-size:clamp(40px,10vw,58px);line-height:1;text-align:center;margin:0;color:#b8174a}
+.year{font-family:"Great Vibes",cursive;font-size:clamp(40px,10vw,58px);line-height:1.25;text-align:center;margin:0;padding:.08em .25em;word-spacing:.22em;text-wrap:balance;color:#b8174a}
+.letter{z-index:3}
 .year small{display:block;font-family:Nunito,sans-serif;font-size:13px;letter-spacing:.02em;color:#9a6a52;margin-top:8px;font-weight:700}
 .msg{margin:20px 0 0;white-space:pre-line;min-height:9em}
 .msg .cur{display:inline-block;width:2px;height:1em;background:#b8174a;vertical-align:-2px;animation:blink 1s steps(1) infinite}
@@ -79,7 +80,7 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 100%,var(--bg2),var(--b
 </style>
 <article class="letter" id="letter" aria-live="polite">
   <div class="inner">
-  <p class="year">Mutlu Yıllar</p>
+  <p class="year">Mutlu Yıllar Sevgilim</p>
   <p class="msg" id="msg"></p>
   <p class="sign" id="sign">Eşin, Onur</p>
   <ul class="counts" id="counts"></ul>
@@ -88,7 +89,7 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 100%,var(--bg2),var(--b
 </article>
 
 <style>
-.heart{position:fixed;bottom:-40px;pointer-events:none;color:var(--rose);animation:rise linear forwards;will-change:transform,opacity}
+.heart{position:fixed;bottom:-40px;z-index:1;pointer-events:none;color:var(--rose);animation:rise linear forwards;will-change:transform,opacity}
 .heart svg{width:100%;height:100%;display:block}
 @keyframes rise{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.95}100%{transform:translate(var(--dx),-110vh) rotate(var(--r));opacity:0}}
 </style>
@@ -121,22 +122,22 @@ size(); addEventListener('resize', size);
 const COLORS = ['#ff5c8a', '#f3d38a', '#ffffff', '#ff8fb1', '#ffd36e', '#c77dff', '#7ee8fa'];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rockets = [], sparks = [], snow = [];
-for (let i = 0; i < 90; i++) snow.push({ x: Math.random() * 2000, y: Math.random() * 1200, r: Math.random() * 1.8 + .4, s: Math.random() * .5 + .2, w: Math.random() * 6 });
+for (let i = 0; i < 200; i++) snow.push({ x: Math.random() * 2000, y: Math.random() * 1200, r: Math.random() * 1.8 + .5, s: Math.random() * .6 + .3, w: Math.random() * 6 });
 
 /* kar birikmesi: düşen taneler zarfın ve mektubun üst kenarında toplanır */
 const BIN = 3;
 let shownAt = 0;
 const surfaces = [
-  { seed: 5, h: [], get: () => {
+  { h: [], dots: [], get: () => {
     if (opened) return null;
     const r = document.getElementById('open').getBoundingClientRect();
-    return { top: r.top + r.height * .02 + 1, left: r.left + r.width * .035, right: r.right - r.width * .035 };
+    return { top: Math.round(r.top + r.height * 4 / 200), left: r.left + r.width * 16 / 300, right: r.right - r.width * 16 / 300 };
   } },
-  { seed: 3, h: [], get: () => {
+  { h: [], dots: [], get: () => {
     const el = document.getElementById('letter');
     if (!el.classList.contains('show') || performance.now() - shownAt < 1400) return null;
     const r = el.getBoundingClientRect();
-    return { top: r.top, left: r.left + 10, right: r.right - 10 };
+    return { top: Math.round(r.top), left: r.left + 16, right: r.right - 16 };
   } }
 ];
 const capH = (i, n) => 2 + 14 * Math.sin(Math.PI * (i + .5) / n) ** .4;
@@ -144,40 +145,35 @@ function prep(s, g) {
   const n = Math.max(2, Math.round((g.right - g.left) / BIN));
   if (s.h.length !== n) {
     const old = s.h;
-    s.h = Array.from({ length: n }, (_, i) => old.length ? old[Math.floor(i * old.length / n)] : s.seed * Math.sin(Math.PI * (i + .5) / n) ** .5 * (.7 + .6 * Math.random()));
+    s.h = Array.from({ length: n }, (_, i) => old.length ? old[Math.floor(i * old.length / n)] : 0);
+    s.dots = s.dots.filter(d => d.dx < n * BIN);
   }
   s.g = g; s.n = n;
 }
-function deposit(s, x, amt) {
-  const c = Math.round((x - s.g.left) / BIN);
-  for (let k = -4; k <= 4; k++) {
-    const i = c + k;
-    if (i >= 0 && i < s.n) s.h[i] = Math.min(capH(i, s.n), s.h[i] + amt * Math.exp(-k * k / 5));
-  }
-}
-function settle(s) {
+// bir kar tanesi kondu: en alçak komşuya kayar, sonra oraya yerleşir
+function land(s, x, r) {
   const h = s.h;
-  for (let i = 0; i < s.n - 1; i++) {
-    const d = h[i] - h[i + 1];
-    if (Math.abs(d) > .7) { h[i] -= d * .25; h[i + 1] += d * .25; }
+  let c = Math.max(0, Math.min(s.n - 1, Math.floor((x - s.g.left) / BIN)));
+  for (let k = 0; k < 6; k++) {
+    const L = c > 0 ? h[c - 1] : Infinity, R = c < s.n - 1 ? h[c + 1] : Infinity, m = Math.min(L, R);
+    if (m < h[c] - 1.2 * r) c = L < R ? c - 1 : c + 1; else break;
   }
-  h[0] *= .85; h[s.n - 1] *= .85;
+  if (h[c] > capH(c, s.n)) return;
+  const y = h[c] + r * .8;
+  s.dots.push({ dx: (c + .5) * BIN + (Math.random() - .5) * BIN, dy: y, r: r * 1.15 + .35 });
+  for (let k = -1; k <= 1; k++) { const i = c + k; if (i >= 0 && i < s.n) h[i] = Math.max(h[i], y + r * (k ? .4 : .9)); }
+  if (s.dots.length > 3000) s.dots.shift();
 }
-function drawPile(s) {
-  const { top, left } = s.g, h = s.h, n = s.n;
-  const gr = pctx.createLinearGradient(0, top - 16, 0, top + 2);
-  gr.addColorStop(0, '#ffffff'); gr.addColorStop(.6, '#eef2f8'); gr.addColorStop(1, '#cdd6e6');
-  pctx.beginPath(); pctx.moveTo(left, top + 1.5);
-  for (let i = 0; i < n; i++) {
-    const x = left + (i + .5) * BIN, y = top - h[i];
-    if (i === 0) pctx.lineTo(x, y);
-    else { const px = x - BIN, py = top - h[i - 1]; pctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); }
-  }
-  pctx.lineTo(left + n * BIN, top + 1.5); pctx.closePath();
-  pctx.save();
-  pctx.shadowColor = 'rgba(50,30,80,.35)'; pctx.shadowBlur = 5; pctx.shadowOffsetY = 2;
-  pctx.fillStyle = gr; pctx.fill();
-  pctx.restore();
+function drawDots(s) {
+  const { top, left } = s.g;
+  pctx.fillStyle = 'rgba(170,185,215,.85)';
+  pctx.beginPath();
+  for (const d of s.dots) { pctx.moveTo(left + d.dx + d.r, top - d.dy + 1); pctx.arc(left + d.dx, top - d.dy + 1, d.r, 0, 7); }
+  pctx.fill();
+  pctx.fillStyle = '#ffffff';
+  pctx.beginPath();
+  for (const d of s.dots) { pctx.moveTo(left + d.dx + d.r, top - d.dy); pctx.arc(left + d.dx, top - d.dy, d.r, 0, 7); }
+  pctx.fill();
 }
 
 function launch(tx, ty) {
@@ -218,17 +214,14 @@ function frame(t) {
     for (const s of act) {
       if (x > s.g.left && x < s.g.left + s.n * BIN) {
         const surf = s.g.top - s.h[Math.min(s.n - 1, Math.floor((x - s.g.left) / BIN))];
-        if (f.y >= surf && f.y - f.s < surf + 3) { deposit(s, x, f.r); landed = true; break; }
+        if (f.y >= surf && f.y - f.s < surf + 3) { land(s, x, f.r); landed = true; break; }
       }
     }
     if (landed || f.y > H) { f.y = -5; f.x = Math.random() * W; continue; }
     ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 7); ctx.fill();
   }
   pctx.clearRect(0, 0, W, H);
-  for (const s of act) {
-    if (Math.random() < .8) deposit(s, s.g.left + Math.random() * s.n * BIN, .5);
-    settle(s); drawPile(s);
-  }
+  for (const s of act) drawDots(s);
   ctx.globalCompositeOperation = 'lighter';
   for (let i = rockets.length - 1; i >= 0; i--) {
     const r = rockets[i]; r.y += r.vy; r.vy += .12;
