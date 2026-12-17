@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dilrubama yılbaşı mektubu</title>
+<title>Dilruba'ma Yılbaşı Mektubu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Great+Vibes&family=Nunito:wght@400;600;700&display=swap">
 <style>
@@ -80,11 +80,15 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 100%,var(--bg2),var(--b
 .sign.on{opacity:1}
 .counts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 0;padding:0;list-style:none}
 .counts li{background:rgba(255,246,222,.45);border:1px solid #a9804c;border-radius:999px;padding:4px 14px;font-size:15px;font-weight:400;color:#5a3418;white-space:nowrap}
+.againwrap{text-align:center;margin:10px 0 0}
+.again{visibility:hidden;opacity:0;transition:opacity .8s;font:inherit;font-size:15px;color:#5a3418;background:rgba(255,246,222,.55);border:1px solid #a9804c;border-radius:999px;padding:8px 18px;min-height:40px;cursor:pointer}
+.again.on{visibility:visible;opacity:1}
+.again:focus-visible{outline:2px solid #7a1424;outline-offset:3px}
 .tap{text-align:center;font-size:14px;color:#6e4a26;margin:8px 0 0}
 </style>
 <style>
 #bq{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:4;transition:opacity 1s}
-.bqtext{position:fixed;left:0;right:0;bottom:max(5vh,24px);z-index:7;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.2s}
+.bqtext{position:fixed;left:0;right:0;bottom:max(9vh,48px);z-index:7;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.2s}
 .bqtext.on{opacity:1}
 .bqtext p{margin:0}
 .bqtitle{font-family:"Great Vibes",cursive;font-size:clamp(34px,9vw,52px);line-height:1.1;color:var(--gold);text-shadow:0 0 20px rgba(243,211,138,.35)}
@@ -93,7 +97,7 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 100%,var(--bg2),var(--b
 .intro.wait{opacity:0;transform:scale(.92);pointer-events:none}
 </style>
 <canvas id="bq" aria-label="Kodla çizilmiş çiçek buketi"></canvas>
-<div class="bqtext" id="bqtext"><p class="bqtitle">Her harfini senin için yazdım sevgilim</p><p class="bqhint">Devam etmek için herhangi bir yere dokun aşkım</p></div>
+<div class="bqtext" id="bqtext"><p class="bqtitle">Her harfini senin için yazdım sevgilim</p><p class="bqhint">Devam etmek için herhangi bir yere dokunman yeterli aşkım</p></div>
 
 <article class="letter" id="letter" aria-live="polite">
   <svg class="paper" id="paper" aria-hidden="true"></svg>
@@ -102,7 +106,8 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 100%,var(--bg2),var(--b
   <p class="msg" id="msg"></p>
   <p class="sign" id="sign">Eşin, Onur</p>
   <ul class="counts" id="counts"></ul>
-  <p class="tap">İstediğin yere dokun senin için bir havai fişek daha atayım aşkım</p>
+  <p class="againwrap"><button class="again" id="again" type="button">Çiçeğini tekrar görmek ister misin?</button></p>
+  <p class="tap">İstediğin yere dokun senin için bir havai fişek daha atayım güzelim</p>
   </div>
 </article>
 
@@ -308,7 +313,7 @@ function frame(t) {
     ctx.beginPath(); ctx.arc(p.x, p.y, 2 * p.life + .6, 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  if (opened && !reduce && t - last > 900 + Math.random() * 900) { launch(); last = t; }
+  if (opened && !window.bqActive && !reduce && t - last > 900 + Math.random() * 900) { launch(); last = t; }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -351,7 +356,7 @@ function type() {
   const el = document.getElementById('msg'), cur = document.createElement('span'); cur.className = 'cur';
   const full = MESSAGE.split(/\n\s*\n/);
   const nodes = full.map(() => { const p = document.createElement('p'), t = document.createTextNode(''); p.append(t); el.append(p); return t; });
-  const done = () => { cur.remove(); document.getElementById('sign').classList.add('on'); };
+  const done = () => { cur.remove(); document.getElementById('sign').classList.add('on'); setTimeout(() => document.getElementById('again').classList.add('on'), 1200); };
   fit(nodes, full);
   if (reduce) { done(); return; }
   nodes.forEach(t => { t.data = ''; });
@@ -388,26 +393,29 @@ function type() {
 }
 
 // şarkı: zarfa dokununca Dilrubam.mp3 yumuşakça başlar ve döngüde çalar (dosya yoksa sessiz kalır)
-let songStarted = false;
+let songEl = null, songAC = null, songGain = null, ramped = false;
 function playSong() {
-  if (songStarted) return; songStarted = true;
   try {
-    const a = new Audio('Dilrubam.mp3'); a.loop = true; a.preload = 'auto';
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) {
-      const ac = new AC(), g = ac.createGain();
-      ac.createMediaElementSource(a).connect(g); g.connect(ac.destination);
-      g.gain.setValueAtTime(0.0001, ac.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.8, ac.currentTime + 4);
-      ac.resume().catch(() => {});
+    if (!songEl) {
+      songEl = new Audio('Dilrubam.mp3'); songEl.loop = true; songEl.preload = 'auto';
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        songAC = new AC(); songGain = songAC.createGain(); songGain.gain.value = 0.0001;
+        songAC.createMediaElementSource(songEl).connect(songGain); songGain.connect(songAC.destination);
+      }
     }
-    a.play().catch(() => {});
+    if (songAC && songAC.state !== 'running') songAC.resume().catch(() => {});
+    if (songEl.paused) songEl.play().then(() => {
+      if (songGain && !ramped) { ramped = true; const t = songAC.currentTime; songGain.gain.setValueAtTime(0.0001, t); songGain.gain.exponentialRampToValueAtTime(0.8, t + 4); }
+    }).catch(() => {});
   } catch (e) {}
 }
+// müzik ilk dokunuşta başlar (telefonlar dokunmadan ses çalmaya izin vermez)
+for (const ev of ['pointerup', 'touchend', 'click']) document.addEventListener(ev, () => playSong(), { passive: true });
 
 let opened = false;
 function open() {
-  if (opened) return; opened = true;
+  if (opened) return; opened = true; window.letterOpened = true;
   playSong();
   document.getElementById('intro').classList.add('gone');
   for (let i = 0; i < (reduce ? 2 : 6); i++) setTimeout(launch, i * 250);
@@ -416,9 +424,10 @@ function open() {
   setInterval(counts, 60000);
 }
 document.getElementById('open').addEventListener('click', open);
+document.getElementById('again').addEventListener('click', () => { if (window.showBouquet) window.showBouquet(); });
 window.playSong = playSong;
 document.addEventListener('pointerdown', e => {
-  if (window.bqActive) return;
+  if (window.bqActive || e.target.closest('#again')) return;
   if (!opened) { if (!e.target.closest('#open')) open(); return; }
   const onLetter = e.target.closest('#letter');
   launch(e.clientX, onLetter ? e.clientY : Math.min(e.clientY, H * .7));
@@ -434,7 +443,7 @@ const txt = document.getElementById('bqtext');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 window.bqActive = true;
 let W, H, dpr, cell, parts = [], settled, sctx, t0 = 0, doneAt = 0, finished = false, leaving = false;
-let box = { x: 0, y: 0, s: 1 };
+let box = { x: 0, y: 0, s: 1 }, glints = [], hiddenBq = false;
 
 let seed = 5;
 const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -452,28 +461,8 @@ function paint(b) {
       for (const s of [-1, 1]) line(px, py, px + Math.cos(ang + s * 1.0) * l, py + Math.sin(ang + s * 1.0) * l, 2.4, s > 0 ? '#4f7f3f' : '#376330');
     }
   };
-  const vx = 200, vy = 405;
-  // arka yeşillik
-  for (let k = 0; k < 16; k++) fern(vx + R(-25, 25), vy, R(-2.75, -0.4), R(120, 200), k % 2);
-  // okaliptüs
-  for (const [ex, ey] of [[95, 250], [140, 175], [300, 205], [330, 300], [255, 140], [75, 330]]) {
-    line(vx, vy - 10, ex, ey, 1.6, '#6f8a78');
-    for (let k = 0; k < 6; k++) {
-      const t = .35 + k * .12, px = vx + (ex - vx) * t, py = vy - 10 + (ey - vy + 10) * t, s = k % 2 ? 1 : -1;
-      dot(px + s * 9, py + 3, R(9, 12), '#7f9a8b'); dot(px + s * 9 - 1.5, py + 1.5, R(7, 9.5), k % 3 ? '#a3b9ab' : '#93ab9c');
-    }
-  }
-  // sarı top çiçekler (craspedia)
-  for (const [ex, ey] of [[110, 120], [130, 150], [92, 165], [150, 128]]) {
-    line(vx - 20, vy - 30, ex, ey, 1.4, '#8a7a3a');
-    for (let k = 0; k < 3; k++) {
-      const bx = ex + R(-14, 14), by = ey + k * 26 + R(-6, 6);
-      line(ex, ey + k * 22, bx, by, 1.2, '#9a8742');
-      dot(bx, by, 8, '#b48f28'); dot(bx - 1, by - 1, 6.5, '#d8b03c'); dot(bx - 2.5, by - 2.5, 2.5, '#efd36e');
-    }
-  }
-  // lila krizantemler
   const chrys = (cx, cy, r) => {
+    dot(cx, cy + 1.5, r * .96, '#8a5590');
     for (const [rr, n, c1, c2] of [[r, 30, '#c48bc9', '#e5c0e8'], [r * .72, 24, '#b97cbf', '#dcb0e0'], [r * .45, 16, '#a96aae', '#cf9fd4']]) {
       for (let i = 0; i < n; i++) {
         const a = i / n * Math.PI * 2 + rnd() * .2;
@@ -484,16 +473,12 @@ function paint(b) {
     }
     dot(cx, cy, r * .16, '#9c5aa2');
   };
-  for (const [x, y, r] of [[150, 235, 40], [205, 215, 44], [258, 238, 36], [180, 275, 34], [232, 280, 32], [128, 285, 28]]) chrys(x, y, r);
-  // pembe güller
   const rose = (cx, cy, r) => {
     dot(cx, cy, r, '#d9718f'); dot(cx - 1, cy - 1, r * .9, '#ee9bb1');
     b.lineWidth = 1.6;
     for (let k = 0; k < 5; k++) { b.strokeStyle = k % 2 ? '#c75f7e' : '#f6c3d0'; b.beginPath(); b.arc(cx + R(-2, 2), cy + R(-2, 2), r * (.85 - k * .16), R(0, 6), R(3, 6) + 3); b.stroke(); }
     dot(cx, cy, r * .15, '#b84f70');
   };
-  for (const [x, y, r] of [[300, 205, 22], [332, 245, 19], [320, 290, 18], [288, 255, 15]]) rose(x, y, r);
-  // fuşya / mor karanfiller (sweet william)
   const swc = (cx, cy, rad, cols, n) => {
     for (let i = 0; i < n; i++) {
       const a = rnd() * 7, d = Math.sqrt(rnd()) * rad, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .8, c = cols[i % cols.length];
@@ -501,12 +486,6 @@ function paint(b) {
       dot(x, y, 1.6, '#f6d6ef');
     }
   };
-  swc(112, 322, 40, ['#8e2290', '#a62a9c', '#7b1d80', '#b8389f'], 60);
-  swc(298, 362, 30, ['#c2185b', '#d81b60', '#a3124c', '#e0306e'], 40);
-  swc(195, 352, 14, ['#a62a9c', '#c2185b'], 10);
-  // açık pembe minik çiçekler
-  for (const [cx, cy, n] of [[140, 360, 26], [235, 352, 22], [328, 335, 16], [262, 372, 10]]) for (let i = 0; i < n; i++) dot(cx + R(-20, 20), cy + R(-14, 14), R(2, 3.4), rnd() < .5 ? '#f4bfd2' : '#fadbe6');
-  // beyaz papatyalar
   const daisy = (cx, cy, r) => {
     for (let i = 0; i < 24; i++) {
       const a = i / 24 * 6.283 + rnd() * .15;
@@ -515,11 +494,45 @@ function paint(b) {
     }
     dot(cx, cy, r * .3, '#a9bf3c'); dot(cx - 1, cy - 1, r * .22, '#d3e070');
   };
-  for (const [x, y, r] of [[168, 330, 30], [228, 318, 32], [292, 330, 28]]) daisy(x, y, r);
-  // ön yeşillik (vazo ağzı)
-  for (let k = 0; k < 22; k++) fern(R(155, 245), R(380, 405), R(-3.0, -0.1), R(30, 70), k % 2);
+  const vx = 200, vy = 405;
+  const euc = (x0, y0, x1, y1, n) => {
+    line(x0, y0, x1, y1, 1.5, '#6f8a78');
+    for (let k = 0; k < n; k++) {
+      const t = .3 + k * (.7 / n), px = x0 + (x1 - x0) * t, py = y0 + (y1 - y0) * t, sd = k % 2 ? 1 : -1, r = R(6, 8.5);
+      dot(px + sd * 7, py + 2, r, '#7f9a8b'); dot(px + sd * 7 - 1, py + 1, r * .82, k % 3 ? '#a3b9ab' : '#93ab9c');
+    }
+    dot(x1, y1, 6, '#8fa898');
+  };
+  // arka yeşillik: vazo ağzından yukarı ve yanlara
+  for (let k = 0; k < 12; k++) fern(vx + R(-30, 30), vy - R(0, 15), R(-2.6, -0.55), R(45, 85), k % 2);
+  // okaliptüs dalları (üstte, sağda, solda)
+  euc(200, 380, 205, 168, 7); euc(205, 370, 226, 182, 5); euc(250, 330, 306, 272, 4); euc(255, 345, 302, 318, 3); euc(165, 360, 92, 334, 4); euc(160, 368, 84, 356, 3);
+  // sarı top çiçekler: sol üstte ince saplarla
+  for (const [x, y] of [[108, 169], [121, 158], [131, 154], [143, 163], [112, 195], [122, 184], [133, 207], [144, 195], [118, 222], [152, 226], [110, 240], [127, 228]]) {
+    line(162, 318, x, y, 1.1, '#9a8742');
+    dot(x, y, 5.8, '#b48f28'); dot(x - .8, y - .8, 4.8, '#d8b03c'); dot(x - 1.8, y - 1.8, 1.8, '#efd36e');
+  }
+  // güllerin koyu yeşil yaprakları
+  // güllerin arkasındaki boşluğu dolduran yeşillik
+  for (let k = 0; k < 6; k++) fern(R(235, 260), R(330, 350), R(-1.5, -0.6), R(45, 75), k % 2);
+  for (let k = 0; k < 34; k++) { const x = R(238, 318), y = R(212, 330), r = R(6, 9); dot(x, y + 1, r, '#4e6f52'); dot(x - 1, y, r * .82, rnd() < .5 ? '#6f8f72' : '#86a08a'); }
+  for (const [x, y] of [[270, 264], [296, 304], [244, 300], [312, 262], [286, 318]]) { dot(x, y, 8, '#5f7f62'); dot(x - 1, y - 1, 6.5, '#7d9884'); }
+  // lila krizantemler: ortada, yukarıda, sık
+  for (const [x, y, r] of [[162, 246, 29], [186, 229, 30], [212, 240, 27], [238, 252, 25], [180, 276, 24], [215, 281, 22], [152, 272, 20], [244, 276, 18]]) chrys(x, y, r);
+  // pembe güller: sağda
+  for (const [x, y, r] of [[262, 226, 17], [290, 241, 22], [302, 290, 16], [274, 264, 12]]) rose(x, y, r);
+  // mor karanfiller solda, fuşya karanfiller sağ altta
+  swc(132, 298, 34, ['#8e2290', '#a62a9c', '#7b1d80', '#b8389f'], 55);
+  swc(256, 362, 26, ['#c2185b', '#d81b60', '#a3124c', '#e0306e'], 36);
+  swc(190, 332, 9, ['#a62a9c', '#c2185b'], 7);
+  // açık pembe minik çiçekler
+  for (const [cx, cy, n] of [[128, 350, 22], [232, 352, 16], [282, 312, 12], [262, 372, 8]]) for (let i = 0; i < n; i++) dot(cx + R(-16, 16), cy + R(-11, 11), R(2, 3.2), rnd() < .5 ? '#f4bfd2' : '#fadbe6');
+  // beyaz papatyalar: ön sırada
+  for (const [x, y, r] of [[160, 326, 23], [203, 302, 24], [224, 331, 21], [268, 338, 23]]) daisy(x, y, r);
+  // ön yeşillik: vazo ağzından taşan eğrelti
+  for (let k = 0; k < 20; k++) { const x = R(150, 250); fern(x, R(382, 405), x < 200 ? R(-3.1, -1.9) : R(-1.25, -0.05), R(25, 55), k % 2); }
   // çizgili bej vazo: ince, uzun, aşağı doğru genişleyen
-  const top = 400, bot = 676, tl = 160, tr = 240, bl = 143, br = 257;
+  const top = 400, bot = 592, tl = 160, tr = 240, bl = 149, br = 251;
   b.save();
   b.beginPath(); b.moveTo(tl, top); b.lineTo(tr, top); b.lineTo(br, bot); b.lineTo(bl, bot); b.closePath();
   const vg = b.createLinearGradient(bl, 0, br, 0);
@@ -547,19 +560,19 @@ function wordFor(r, g, b2, ly) {
 function build() {
   dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const s = Math.min(W * .98 / 400, (H - 170) * .95 / 680);
-  box = { s, x: (W - 400 * s) / 2, y: Math.max(10, (H - 170 - 680 * s) * .35) };
-  cell = Math.max(4, Math.round(400 * s / 84));
-  const off = document.createElement('canvas'), bw = Math.ceil(400 * s), bh = Math.ceil(680 * s);
+  const s = Math.min(W * .98 / 280, (H - 170) * .95 / 452);
+  box = { s, x: (W - 280 * s) / 2, y: Math.max(10, (H - 170 - 452 * s) * .35) };
+  cell = Math.max(4, Math.round(280 * s / 66));
+  const off = document.createElement('canvas'), bw = Math.ceil(280 * s), bh = Math.ceil(452 * s);
   off.width = bw; off.height = bh;
-  const b = off.getContext('2d'); b.scale(s, s); paint(b);
+  const b = off.getContext('2d'); b.scale(s, s); b.translate(-60, -140); paint(b);
   const data = b.getImageData(0, 0, bw, bh).data;
   parts = [];
   const cols = Math.floor(bw / cell), rows = Math.floor(bh / cell);
   seed = 9;
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const px = Math.min(bw - 1, (i * cell + cell / 2) | 0), py = Math.min(bh - 1, (j * cell + cell / 2) | 0), o = (py * bw + px) * 4;
-    if (data[o + 3] < 128 || py / s >= 403) continue;
+    if (data[o + 3] < 128 || py / s + 140 >= 403) continue;
     const r = data[o], g = data[o + 1], bb = data[o + 2], w = wordFor(r, g, bb, py / s);
     const tx = box.x + i * cell, ty = box.y + j * cell, a = rnd() * 6.283, rad = Math.max(W, H) * R(.6, 1.05);
     parts.push({ tx, ty, r, g, b: bb, ch: 'Dilruba'[(i + j * 3) % 7],
@@ -568,9 +581,9 @@ function build() {
   }
   // vazo: her satır kenarlara tam oturur, böylece kenarlar düz iner
   for (let j = 0; j < rows; j++) {
-    const ly = (j * cell + cell / 2) / s;
-    if (ly < 403 || ly >= 676) continue;
-    const t = (ly - 400) / 276, L = (160 - 17 * t) * s, Rr = (240 + 17 * t) * s, n = Math.max(1, Math.round((Rr - L) / cell)), cw = (Rr - L) / n;
+    const ly = (j * cell + cell / 2) / s + 140;
+    if (ly < 403 || ly >= 592) continue;
+    const t = (ly - 400) / 192, L = (100 - 11 * t) * s, Rr = (180 + 11 * t) * s, n = Math.max(1, Math.round((Rr - L) / cell)), cw = (Rr - L) / n;
     for (let i = 0; i < n; i++) {
       const px = Math.min(bw - 1, (L + i * cw + cw / 2) | 0), py = Math.min(bh - 1, (j * cell + cell / 2) | 0), o = (py * bw + px) * 4;
       const a = rnd() * 6.283, rad = Math.max(W, H) * R(.6, 1.05);
@@ -607,6 +620,8 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
   let flying = 0;
   if (!finished) {
+    // uçan harfler: uzaktayken büyük "D i l r u b a" harfleri, yerine oturdukça küçülür
+    const buckets = [[], [], [], []];
     for (const p of parts) {
       if (p.done) continue;
       const k = (t - p.delay) / 1.1;
@@ -614,31 +629,45 @@ function frame(now) {
       flying++;
       if (k <= 0) continue;
       const e = ease(k), u = 1 - e;
-      const x = u * u * p.sx + 2 * u * e * p.cx + e * e * p.tx, y = u * u * p.sy + 2 * u * e * p.cy + e * e * p.ty;
-      ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${.35 + .65 * e})`;
-      const sz = cell * (.35 + .65 * e); ctx.fillRect(x, y, sz, sz);
+      p.x = u * u * p.sx + 2 * u * e * p.cx + e * e * p.tx; p.y = u * u * p.sy + 2 * u * e * p.cy + e * e * p.ty; p.e = e;
+      buckets[Math.min(3, (u * 4) | 0)].push(p);
     }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    buckets.forEach((list, bi) => {
+      if (!list.length) return;
+      ctx.font = `700 ${(cell * (1 + bi * 1.1) + 1) | 0}px ui-monospace,Menlo,Consolas,monospace`;
+      for (const p of list) {
+        ctx.fillStyle = `rgba(${Math.min(255, p.r * 1.15) | 0},${Math.min(255, p.g * 1.15) | 0},${Math.min(255, p.b * 1.15) | 0},${.45 + .55 * p.e})`;
+        ctx.fillText(p.ch, p.x + cell / 2, p.y + cell / 2);
+      }
+    });
     if (!flying && t > 1) { finished = true; doneAt = t; }
   }
+  const z = 1;
   ctx.drawImage(settled, 0, 0, W, H);
-  if (finished) {
+  if (finished && !leaving) txt.classList.add('on');
+  if (finished && z <= 1.02) {
     if (!doneAt) doneAt = t;
-    txt.classList.add('on');
-    // pırıltılar
-    for (let i = 0; i < 6; i++) {
-      const p = parts[(Math.random() * parts.length) | 0];
-      if (p) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(p.tx, p.ty, cell, cell); }
+    // pırıldayan harfler: rastgele harfler bir an parlayıp "Dilruba"yı fark ettirir
+    for (let i = 0; i < 4; i++) { const p = parts[(Math.random() * parts.length) | 0]; if (p) glints.push({ p, life: 1 }); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = glints.length - 1; i >= 0; i--) {
+      const g = glints[i], p = g.p, k = 1 - Math.abs(g.life * 2 - 1);
+      ctx.font = `700 ${(cell * (1.2 + .8 * k)) | 0}px ui-monospace,Menlo,Consolas,monospace`;
+      ctx.fillStyle = `rgba(255,255,255,${.95 * k})`;
+      ctx.fillText(p.ch, p.tx + p.w / 2, p.ty + cell / 2);
+      g.life -= .035; if (g.life <= 0) glints.splice(i, 1);
     }
   }
   // kelebek
-  if (t > 1.5) {
-    const bt = t - 1.5, bw = 400 * box.s, bh = 680 * box.s;
+  if (t > 1.5 && z <= 1.02) {
+    const bt = t - 1.5, bw = 280 * box.s, bh = 452 * box.s;
     const x = box.x + bw * (.5 + .55 * Math.sin(bt * .45)), y = box.y + bh * (.28 + .12 * Math.sin(bt * .8)) + 10 * Math.sin(bt * 3);
     const flap = .25 + .75 * Math.abs(Math.sin(bt * 9)), sz = cell * 9;
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(x, y); ctx.rotate(.25 * Math.sin(bt * .45 + 1.2));
     ctx.drawImage(fly, -sz * 1.1 * flap / 2 * 1.0, -sz * .8 / 2, sz * 1.1 * flap, sz * .8); ctx.restore();
   }
-  if (cv.isConnected) requestAnimationFrame(frame);
+  if (!hiddenBq) requestAnimationFrame(frame);
 }
 
 function next() {
@@ -646,12 +675,35 @@ function next() {
   if (!finished) { parts.forEach(p => { if (!p.done) bake(p); }); finished = true; return; }
   if (leaving) return;
   leaving = true;
-  if (window.playSong) window.playSong();
   cv.classList.add('bqfade'); txt.classList.remove('on'); txt.classList.add('bqfade');
-  setTimeout(() => { window.bqActive = false; document.getElementById('intro').classList.remove('wait'); }, 500);
-  setTimeout(() => { cv.remove(); txt.remove(); }, 1400);
+  setTimeout(() => {
+    window.bqActive = false;
+    if (window.letterOpened) document.getElementById('letter').classList.add('show');
+    else document.getElementById('intro').classList.remove('wait');
+  }, 500);
+  setTimeout(() => { hiddenBq = true; }, 1200);
 }
-document.addEventListener('pointerdown', () => { if (window.bqActive) next(); });
+// mektuptan çiçeğe geri dönüş: buket yeniden oluşur
+window.showBouquet = () => {
+  if (window.bqActive) return;
+  document.getElementById('letter').classList.remove('show');
+  parts.forEach(p => { p.done = false; });
+  sctx.clearRect(0, 0, W, H);
+  finished = false; leaving = false; doneAt = 0; t0 = 0; glints = [];
+  txt.querySelector('.bqhint').textContent = 'Mektuba dönmek için dokun aşkım';
+  cv.classList.remove('bqfade'); txt.classList.remove('bqfade', 'on');
+  window.bqActive = true;
+  if (hiddenBq) { hiddenBq = false; requestAnimationFrame(frame); }
+};
+const downs = new Map(); let multi = false;
+document.addEventListener('pointerdown', e => { downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: Date.now() }); if (downs.size > 1) multi = true; });
+document.addEventListener('pointerup', e => {
+  const d = downs.get(e.pointerId); downs.delete(e.pointerId);
+  const tap = d && !multi && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && Date.now() - d.t < 600 && (!window.visualViewport || visualViewport.scale < 1.05);
+  if (!downs.size) multi = false;
+  if (tap && window.bqActive && !e.target.closest('#again')) next();
+});
+document.addEventListener('pointercancel', e => { downs.delete(e.pointerId); if (!downs.size) multi = false; });
 addEventListener('resize', () => { if (window.bqActive && !leaving) build(); });
 build();
 requestAnimationFrame(frame);
