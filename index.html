@@ -91,8 +91,8 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 100%,var(--bg2),var(--b
 .bqtext{position:fixed;left:0;right:0;bottom:max(9vh,48px);z-index:7;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.2s}
 .bqtext.on{opacity:1}
 .bqtext p{margin:0}
-.bqtitle{font-family:"Great Vibes",cursive;font-size:clamp(34px,9vw,52px);line-height:1.1;color:var(--gold);text-shadow:0 0 20px rgba(243,211,138,.35)}
-.bqhint{margin-top:8px!important;font-weight:600;color:#f6d9e6;animation:pulse 2s ease-in-out infinite}
+.bqtitle{font-family:"Great Vibes",cursive;font-size:clamp(30px,8.2vw,48px);line-height:1.1;text-wrap:balance;padding:0 14px;color:var(--gold);text-shadow:0 0 20px rgba(243,211,138,.35)}
+.bqhint{margin-top:8px!important;font-weight:600;font-size:15px;line-height:1.4;text-wrap:balance;padding:0 18px;color:#f6d9e6;animation:pulse 2s ease-in-out infinite}
 .bqfade{opacity:0!important;pointer-events:none}
 .intro.wait{opacity:0;transform:scale(.92);pointer-events:none}
 </style>
@@ -560,8 +560,10 @@ function wordFor(r, g, b2, ly) {
 function build() {
   dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const s = Math.min(W * .98 / 280, (H - 170) * .95 / 452);
-  box = { s, x: (W - 280 * s) / 2, y: Math.max(10, (H - 170 - 452 * s) * .35) };
+  // alttaki yazı ne kadar yer kaplıyorsa buket ona göre küçülür, yazıyla asla çakışmaz
+  const reserve = Math.max(120, txt.offsetHeight + (parseFloat(getComputedStyle(txt).bottom) || 0) + 26);
+  const s = Math.min(W * .98 / 280, (H - reserve) * .95 / 452);
+  box = { s, x: (W - 280 * s) / 2, y: Math.max(10, (H - reserve - 452 * s) * .35) };
   cell = Math.max(4, Math.round(280 * s / 66));
   const off = document.createElement('canvas'), bw = Math.ceil(280 * s), bh = Math.ceil(452 * s);
   off.width = bw; off.height = bh;
@@ -707,6 +709,8 @@ document.addEventListener('pointercancel', e => { downs.delete(e.pointerId); if 
 addEventListener('resize', () => { if (window.bqActive && !leaving) build(); });
 build();
 requestAnimationFrame(frame);
+// yazı tipi yüklenince yazının boyu değişebilir: buketi yeniden yerleştir
+if (document.fonts) document.fonts.ready.then(() => { if (window.bqActive && !leaving) build(); });
 }
 </script>
 </body>
