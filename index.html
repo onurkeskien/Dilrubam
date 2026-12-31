@@ -614,6 +614,8 @@ function paint(b) {
   for (let k = 0; k < 70; k++) leaf(R(140, 285), R(258, 372), R(0, 6.28), R(14, 22), R(5, 7), k % 3 ? '#2a552b' : '#3a6a36');
   // arka koyu yeşil yapraklar
   for (let k = 0; k < 12; k++) leaf(vx + R(-35, 35), R(330, 395), R(-2.6, -0.5), R(20, 34), R(5, 7), k % 2 ? '#2c5a2c' : '#3d6e38');
+  // vazo ağzının üstündeki boşluğu dolduran yapraklar
+  for (let k = 0; k < 46; k++) leaf(R(142, 262), R(350, 398), R(0, 6.28), R(14, 24), R(5, 7.5), k % 3 ? '#26522a' : '#367036');
   // sarı top çiçekler: ortadan sağa, dik yukarı
   const cr = [[215, 135], [254, 127], [253, 139], [216, 165], [242, 158], [251, 154], [244, 183], [209, 195], [214, 195], [224, 203], [242, 205], [226, 213], [232, 213], [226, 222], [236, 211]];
   for (const [x, y] of cr) line(229, 262, x, y, 1.9, '#b08a2a');
