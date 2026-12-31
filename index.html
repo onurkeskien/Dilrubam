@@ -146,7 +146,7 @@ Bu çiçeklerin her yaprağında seni ne kadar sevdiğim saklı. Şu an aynı ev
 
 Senin gülüşün benim sabahım, sesin benim evim olacak.
 
-Yeni yıl bize sağlık ve huzur getirsin. Gerisini bana bırak aşkım, seni mutlu etmek benim işim.
+Yeni yıl bize sağlık ve huzur getirsin. Gerisini bana bırak aşkım, seni mutlu etmek benim görevim.
 
 Seni bir ömür boyu aynı heyecanla seveceğim sevgilim.`;
 const SINCE = 2012;
@@ -562,8 +562,8 @@ function paint(b) {
     }
   };
   const chrys = (cx, cy, r) => {
-    dot(cx, cy + 1.5, r * .96, '#8a5590');
-    for (const [rr, n, c1, c2] of [[r, 30, '#c48bc9', '#e5c0e8'], [r * .72, 24, '#b97cbf', '#dcb0e0'], [r * .45, 16, '#a96aae', '#cf9fd4']]) {
+    dot(cx, cy + 1.5, r * .96, '#6e3d8e');
+    for (const [rr, n, c1, c2] of [[r, 30, '#a368c4', '#d3a2ea'], [r * .72, 24, '#9a5cbb', '#c992e0'], [r * .45, 16, '#8a4fae', '#bb84d6']]) {
       for (let i = 0; i < n; i++) {
         const a = i / n * Math.PI * 2 + rnd() * .2;
         b.save(); b.translate(cx, cy); b.rotate(a);
@@ -595,44 +595,47 @@ function paint(b) {
     dot(cx, cy, r * .3, '#a9bf3c'); dot(cx - 1, cy - 1, r * .22, '#d3e070');
   };
   const vx = 200, vy = 405;
-  const euc = (x0, y0, x1, y1, n) => {
-    line(x0, y0, x1, y1, 1.5, '#6f8a78');
-    for (let k = 0; k < n; k++) {
-      const t = .3 + k * (.7 / n), px = x0 + (x1 - x0) * t, py = y0 + (y1 - y0) * t, sd = k % 2 ? 1 : -1, r = R(6, 8.5);
-      dot(px + sd * 7, py + 2, r, '#7f9a8b'); dot(px + sd * 7 - 1, py + 1, r * .82, k % 3 ? '#a3b9ab' : '#93ab9c');
+  // geniş, koyu yeşil yaprak
+  const leaf = (x, y, ang, len, w, c) => { b.save(); b.translate(x, y); b.rotate(ang); b.fillStyle = c; b.beginPath(); b.ellipse(len / 2, 0, len / 2, w, 0, 0, 7); b.fill(); b.strokeStyle = 'rgba(0,0,0,.25)'; b.lineWidth = .8; b.beginPath(); b.moveTo(2, 0); b.lineTo(len - 3, 0); b.stroke(); b.restore(); };
+  const swc2 = (cx, cy, rad, cols, n, fs) => {
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * 7, d = Math.sqrt(rnd()) * rad, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .85, c = cols[i % cols.length], rot = rnd() * 6;
+      for (let q = 0; q < 5; q++) { const pa = rot + q / 5 * 6.283; dot(x + Math.cos(pa) * fs, y + Math.sin(pa) * fs, fs * .95, c); }
+      dot(x, y, fs * .45, '#f7e3f3');
     }
-    dot(x1, y1, 6, '#8fa898');
   };
-  // arka yeşillik: vazo ağzından yukarı ve yanlara
-  for (let k = 0; k < 12; k++) fern(vx + R(-30, 30), vy - R(0, 15), R(-2.6, -0.55), R(45, 85), k % 2);
-  // okaliptüs dalları (üstte, sağda, solda)
-  euc(200, 380, 205, 168, 7); euc(205, 370, 226, 182, 5); euc(250, 330, 306, 272, 4); euc(255, 345, 302, 318, 3); euc(165, 360, 92, 334, 4); euc(160, 368, 84, 356, 3);
-  // sarı top çiçekler: sol üstte ince saplarla
-  for (const [x, y] of [[108, 169], [121, 158], [131, 154], [143, 163], [112, 195], [122, 184], [133, 207], [144, 195], [118, 222], [152, 226], [110, 240], [127, 228]]) {
-    line(162, 318, x, y, 1.1, '#9a8742');
-    dot(x, y, 5.8, '#b48f28'); dot(x - .8, y - .8, 4.8, '#d8b03c'); dot(x - 1.8, y - 1.8, 1.8, '#efd36e');
-  }
-  // güllerin koyu yeşil yaprakları
-  // güllerin arkasındaki boşluğu dolduran yeşillik
-  for (let k = 0; k < 6; k++) fern(R(235, 260), R(330, 350), R(-1.5, -0.6), R(45, 75), k % 2);
-  for (let k = 0; k < 34; k++) { const x = R(238, 318), y = R(212, 330), r = R(6, 9); dot(x, y + 1, r, '#4e6f52'); dot(x - 1, y, r * .82, rnd() < .5 ? '#6f8f72' : '#86a08a'); }
-  for (const [x, y] of [[270, 264], [296, 304], [244, 300], [312, 262], [286, 318]]) { dot(x, y, 8, '#5f7f62'); dot(x - 1, y - 1, 6.5, '#7d9884'); }
-  // lila krizantemler: ortada, yukarıda, sık
-  for (const [x, y, r] of [[162, 246, 29], [186, 229, 30], [212, 240, 27], [238, 252, 25], [180, 276, 24], [215, 281, 22], [152, 272, 20], [244, 276, 18]]) chrys(x, y, r);
-  // pembe güller: sağda
-  for (const [x, y, r] of [[262, 226, 17], [290, 241, 22], [302, 290, 16], [274, 264, 12]]) rose(x, y, r);
-  // mor karanfiller solda, fuşya karanfiller sağ altta
-  swc(132, 298, 34, ['#8e2290', '#a62a9c', '#7b1d80', '#b8389f'], 55);
-  swc(256, 362, 26, ['#c2185b', '#d81b60', '#a3124c', '#e0306e'], 36);
-  swc(190, 332, 9, ['#a62a9c', '#c2185b'], 7);
-  // açık pembe minik çiçekler
-  for (const [cx, cy, n] of [[128, 350, 22], [232, 352, 16], [282, 312, 12], [262, 372, 8]]) for (let i = 0; i < n; i++) dot(cx + R(-16, 16), cy + R(-11, 11), R(2, 3.2), rnd() < .5 ? '#f4bfd2' : '#fadbe6');
-  // beyaz papatyalar: ön sırada
-  for (const [x, y, r] of [[160, 326, 23], [203, 302, 24], [224, 331, 21], [268, 338, 23]]) daisy(x, y, r);
-  // ön yeşillik: vazo ağzından taşan eğrelti
-  for (let k = 0; k < 20; k++) { const x = R(150, 250); fern(x, R(382, 405), x < 200 ? R(-3.1, -1.9) : R(-1.25, -0.05), R(25, 55), k % 2); }
+  const rose2 = (cx, cy, r) => {
+    dot(cx, cy + 1, r, '#b81f62'); dot(cx - 1, cy - 1, r * .93, '#e8458e');
+    b.lineWidth = 2;
+    for (let k = 0; k < 7; k++) { b.strokeStyle = k % 2 ? '#c42a70' : '#f78bbb'; b.beginPath(); b.arc(cx + R(-2, 2), cy + R(-2, 2), r * (.88 - k * .12), R(0, 6), R(2.5, 5) + 2); b.stroke(); }
+    dot(cx + 1, cy, r * .16, '#a0164f');
+  };
+  // boşlukları dolduran arka yeşillik: çiçeklerin arasında karanlık delik kalmasın
+  for (let k = 0; k < 70; k++) leaf(R(140, 285), R(258, 372), R(0, 6.28), R(14, 22), R(5, 7), k % 3 ? '#2a552b' : '#3a6a36');
+  // arka koyu yeşil yapraklar
+  for (let k = 0; k < 12; k++) leaf(vx + R(-35, 35), R(330, 395), R(-2.6, -0.5), R(20, 34), R(5, 7), k % 2 ? '#2c5a2c' : '#3d6e38');
+  // sarı top çiçekler: ortadan sağa, dik yukarı
+  const cr = [[215, 135], [254, 127], [253, 139], [216, 165], [242, 158], [251, 154], [244, 183], [209, 195], [214, 195], [224, 203], [242, 205], [226, 213], [232, 213], [226, 222], [236, 211]];
+  for (const [x, y] of cr) line(229, 262, x, y, 1.9, '#b08a2a');
+  for (const [x, y] of cr) { dot(x, y, 6.2, '#b8901f'); dot(x - .7, y - .8, 5.2, '#e2b52a'); dot(x - 1.8, y - 2, 1.9, '#f6dc6a'); }
+  // lila krizantemler: sol üstte
+  for (const [x, y, r] of [[143, 270, 24], [158, 249, 36], [200, 240, 33], [226, 236, 28]]) chrys(x, y, r);
+  // tek canlı pembe gül: sağ üstte, yapraklarıyla
+  leaf(252, 262, -0.2, 26, 7, '#2e5e2e'); leaf(262, 278, 0.3, 24, 7, '#3b6d36'); leaf(282, 276, 0.9, 20, 6, '#2c5a2c');
+  rose2(300, 263, 25);
+  rose2(276, 249, 28);
+  // beyaz papatyalar: ortada, büyük ve çok
+  for (const [x, y, r] of [[134, 294, 18], [276, 303, 23], [173, 301, 27], [246, 310, 27], [222, 284, 30], [202, 317, 26]]) daisy(x, y, r);
+  // menekşe moru karanfiller: alt yarının iki yanı
+  swc2(125, 338, 30, ['#6a1fb0', '#8a35d0', '#5a1898', '#9b4be0'], 34, 4.6);
+  swc2(268, 347, 36, ['#6a1fb0', '#8a35d0', '#5a1898', '#9b4be0'], 46, 4.6);
+  swc2(233, 321, 8, ['#8a35d0', '#6a1fb0'], 4, 4.2);
+  // açık pembe karanfiller: alt ortada
+  swc2(188, 357, 28, ['#f3a6cb', '#e98bbb', '#f8c8de', '#de78ad'], 30, 4.4);
+  // ön koyu yeşil yapraklar (vazo ağzı)
+  for (let k = 0; k < 28; k++) { const x = R(150, 252); leaf(x, R(372, 404), x < 200 ? R(2.0, 3.0) : R(0.15, 1.1), R(24, 42), R(5, 8), k % 2 ? '#24502a' : '#356a34'); }
   // çizgili bej vazo: ince, uzun, aşağı doğru genişleyen
-  const top = 400, bot = 592, tl = 160, tr = 240, bl = 149, br = 251;
+  const top = 400, bot = 592, tl = 160, tr = 240, bl = 155, br = 245;
   b.save();
   b.beginPath(); b.moveTo(tl, top); b.lineTo(tr, top); b.lineTo(br, bot); b.lineTo(bl, bot); b.closePath();
   const vg = b.createLinearGradient(bl, 0, br, 0);
@@ -662,19 +665,19 @@ function build() {
   cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // alttaki yazı ne kadar yer kaplıyorsa buket ona göre küçülür, yazıyla asla çakışmaz
   const reserve = Math.max(120, txt.offsetHeight + (parseFloat(getComputedStyle(txt).bottom) || 0) + 26);
-  const s = Math.min(W * .98 / 280, (H - reserve) * .95 / 452);
-  box = { s, x: (W - 280 * s) / 2, y: Math.max(10, (H - reserve - 452 * s) * .35) };
+  const s = Math.min(W * .98 / 280, (H - reserve) * .95 / 482);
+  box = { s, x: (W - 280 * s) / 2, y: Math.max(10, (H - reserve - 482 * s) * .35) };
   cell = Math.max(4, Math.round(280 * s / 66));
-  const off = document.createElement('canvas'), bw = Math.ceil(280 * s), bh = Math.ceil(452 * s);
+  const off = document.createElement('canvas'), bw = Math.ceil(280 * s), bh = Math.ceil(482 * s);
   off.width = bw; off.height = bh;
-  const b = off.getContext('2d'); b.scale(s, s); b.translate(-60, -140); paint(b);
+  const b = off.getContext('2d'); b.scale(s, s); b.translate(-60, -110); paint(b);
   const data = b.getImageData(0, 0, bw, bh).data;
   parts = [];
   const cols = Math.floor(bw / cell), rows = Math.floor(bh / cell);
   seed = 9;
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const px = Math.min(bw - 1, (i * cell + cell / 2) | 0), py = Math.min(bh - 1, (j * cell + cell / 2) | 0), o = (py * bw + px) * 4;
-    if (data[o + 3] < 128 || py / s + 140 >= 403) continue;
+    if (data[o + 3] < 128 || py / s + 110 >= 403) continue;
     const r = data[o], g = data[o + 1], bb = data[o + 2], w = wordFor(r, g, bb, py / s);
     const tx = box.x + i * cell, ty = box.y + j * cell, a = rnd() * 6.283, rad = Math.max(W, H) * R(.6, 1.05);
     parts.push({ tx, ty, r, g, b: bb, ch: 'Dilruba'[(i + j * 3) % 7],
@@ -683,9 +686,9 @@ function build() {
   }
   // vazo: her satır kenarlara tam oturur, böylece kenarlar düz iner
   for (let j = 0; j < rows; j++) {
-    const ly = (j * cell + cell / 2) / s + 140;
+    const ly = (j * cell + cell / 2) / s + 110;
     if (ly < 403 || ly >= 592) continue;
-    const t = (ly - 400) / 192, L = (100 - 11 * t) * s, Rr = (180 + 11 * t) * s, n = Math.max(1, Math.round((Rr - L) / cell)), cw = (Rr - L) / n;
+    const t = (ly - 400) / 192, L = (100 - 5 * t) * s, Rr = (180 + 5 * t) * s, n = Math.max(1, Math.round((Rr - L) / cell)), cw = (Rr - L) / n;
     for (let i = 0; i < n; i++) {
       const px = Math.min(bw - 1, (L + i * cw + cw / 2) | 0), py = Math.min(bh - 1, (j * cell + cell / 2) | 0), o = (py * bw + px) * 4;
       const a = rnd() * 6.283, rad = Math.max(W, H) * R(.6, 1.05);
@@ -763,7 +766,7 @@ function frame(now) {
   }
   // kelebek
   if (t > 1.5 && z <= 1.02) {
-    const bt = t - 1.5, bw = 280 * box.s, bh = 452 * box.s;
+    const bt = t - 1.5, bw = 280 * box.s, bh = 482 * box.s;
     const x = box.x + bw * (.5 + .55 * Math.sin(bt * .45)), y = box.y + bh * (.28 + .12 * Math.sin(bt * .8)) + 10 * Math.sin(bt * 3);
     const flap = .25 + .75 * Math.abs(Math.sin(bt * 9)), sz = cell * 9;
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(x, y); ctx.rotate(.25 * Math.sin(bt * .45 + 1.2));
